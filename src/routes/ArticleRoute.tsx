@@ -3,8 +3,11 @@ import { useLocation, useNavigate, useParams } from '@solidjs/router'
 import AppBar from '../components/AppBar.tsx'
 import appBarStyles from '../components/AppBar.module.css'
 import ArticleBody from '../components/ArticleBody.tsx'
+import StarButton from '../components/StarButton.tsx'
+import { favoritesStore } from '../feed/favoritesStore.ts'
 import { makeSiteId } from '../wiki/catalogue.ts'
 import { getSource } from '../wiki/sources.ts'
+import type { ArticleContent } from '../wiki/types.ts'
 import styles from './ArticleRoute.module.css'
 
 export default function ArticleRoute() {
@@ -27,9 +30,43 @@ export default function ArticleRoute() {
    * Capacitor's WebView sends target="_blank" anchors to the system browser,
    * where a scripted window.open can be swallowed.
    */
-  const openOnWiki = () => {
+  const starred = () => favoritesStore.isFavorite(siteId(), title())
+
+  function toggleStar() {
+    if (starred()) {
+      favoritesStore.remove(siteId(), title())
+      return
+    }
+    const loaded = article()
+    if (!loaded) return
+    favoritesStore.add({
+      siteId: siteId(),
+      pageId: location.state?.pageId ?? 0,
+      // The URL title, not loaded.title, so the key matches the feed card's.
+      title: title(),
+      updatedAt: loaded.updatedAt.toISOString(),
+      // Not fetched on this screen; an empty summary renders cleanly.
+      summary: '',
+    })
+  }
+
+  const actions = () => {
     const loaded = article()
     if (!loaded) return undefined
+    return (
+      <>
+        <StarButton
+          class={`${appBarStyles.trailing} ${styles.star}`}
+          starred={starred()}
+          title={loaded.title}
+          onToggle={toggleStar}
+        />
+        {openOnWiki(loaded)}
+      </>
+    )
+  }
+
+  const openOnWiki = (loaded: ArticleContent) => {
     return (
       <a
         class={appBarStyles.trailing}
@@ -66,7 +103,7 @@ export default function ArticleRoute() {
         title={title()}
         leading="back"
         onLeadingClick={() => navigate(-1)}
-        trailing={openOnWiki()}
+        trailing={actions()}
       />
 
       <Switch>

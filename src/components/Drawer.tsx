@@ -31,6 +31,9 @@ export default function Drawer(props: DrawerProps) {
         inert={!props.open}
       >
         <h2 class={styles.heading}>Wiki Scroll</h2>
+        <A href="/favorites" class={styles.item} onClick={() => props.onClose()}>
+          Favorites
+        </A>
         <A href="/settings" class={styles.item} onClick={() => props.onClose()}>
           Settings
         </A>

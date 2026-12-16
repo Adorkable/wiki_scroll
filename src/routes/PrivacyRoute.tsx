@@ -36,6 +36,7 @@ export default function PrivacyRoute() {
         <ul>
           <li>the wikis and languages you follow</li>
           <li>any wikis you add by URL</li>
+          <li>the articles you star as favorites</li>
           <li>your preferences, such as whether to load summaries</li>
         </ul>
         <p>

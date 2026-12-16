@@ -1,0 +1,19 @@
+/* Matches the main feed, so favorites read as the same kind of list. */
+.feed {
+  max-width: 34rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+}
+
+.emptyState {
+  padding: 4rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.emptyState p {
+  margin: 0 0 0.4rem;
+}

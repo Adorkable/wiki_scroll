@@ -1,3 +1,29 @@
+.root {
+  position: relative;
+}
+
+/* Overlays the right end of the header row, which reserves room for it. */
+.star {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.star[aria-pressed='true'] {
+  color: var(--star);
+}
+
+.star:active {
+  background: var(--border);
+}
+
 .card {
   display: block;
   width: 100%;
@@ -12,7 +38,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 3rem 0.75rem 1rem;
 }
 
 .headerTitle {

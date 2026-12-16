@@ -8,6 +8,8 @@ import ArticleCard from './components/ArticleCard.tsx'
 import Drawer from './components/Drawer.tsx'
 import type { FeedItem } from './wiki/types.ts'
 import { articleHref } from './components/ArticleCard.tsx'
+import { favoritesStore } from './feed/favoritesStore.ts'
+import FavoritesRoute from './routes/FavoritesRoute.tsx'
 
 /**
  * Proves the shell actually mounts in a DOM, catching runtime errors the type
@@ -205,6 +207,83 @@ describe('app bar trailing action', () => {
     )
 
     expect(host.querySelector('header a')).toBeNull()
+    dispose()
+  })
+})
+
+describe('article card star', () => {
+  it('stars and unstars without opening the article', () => {
+    localStorage.clear()
+    const item: FeedItem = {
+      id: 'wikipedia:en:7',
+      pageId: 7,
+      title: 'Star Test Article',
+      updatedAt: new Date(),
+      summary: 'Body.',
+    }
+    const host = document.createElement('div')
+    document.body.append(host)
+    const dispose = render(
+      () => MemoryRouter({ children: Route({ path: '/', component: () => ArticleCard({ item }) }) }),
+      host,
+    )
+
+    const star = () => host.querySelector<HTMLButtonElement>('button[aria-pressed]')!
+    expect(star().getAttribute('aria-pressed')).toBe('false')
+
+    star().click()
+    expect(star().getAttribute('aria-pressed')).toBe('true')
+    expect(favoritesStore.isFavorite('wikipedia:en', 'Star Test Article')).toBe(true)
+
+    star().click()
+    expect(star().getAttribute('aria-pressed')).toBe('false')
+    expect(favoritesStore.isFavorite('wikipedia:en', 'Star Test Article')).toBe(false)
+    dispose()
+  })
+})
+
+describe('favorites route', () => {
+  it('shows an empty state, then starred articles', () => {
+    favoritesStore.remove('wikipedia:en', 'Fav Route Article')
+    const host = document.createElement('div')
+    document.body.append(host)
+    const dispose = render(
+      () => MemoryRouter({ children: Route({ path: '/', component: FavoritesRoute }) }),
+      host,
+    )
+
+    expect(host.querySelector('h1')?.textContent).toBe('Favorites')
+    expect(favoritesStore.favorites()).toEqual([])
+    expect(host.textContent).toContain('No favorites yet')
+
+    favoritesStore.add({
+      siteId: 'wikipedia:en',
+      pageId: 9,
+      title: 'Fav Route Article',
+      updatedAt: new Date().toISOString(),
+      summary: '',
+    })
+    expect(host.textContent).toContain('Fav Route Article')
+    expect(host.textContent).not.toContain('No favorites yet')
+
+    favoritesStore.remove('wikipedia:en', 'Fav Route Article')
+    dispose()
+  })
+
+  it('is linked from the drawer', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const dispose = render(
+      () =>
+        MemoryRouter({
+          children: Route({
+            path: '/',
+            component: () => Drawer({ open: true, onClose: () => {}, onAbout: () => {} }),
+          }),
+        }),
+      host,
+    )
+    expect(host.querySelector('nav a[href="/favorites"]')?.textContent?.trim()).toBe('Favorites')
     dispose()
   })
 })

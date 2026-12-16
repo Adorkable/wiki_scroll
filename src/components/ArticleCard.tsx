@@ -1,8 +1,10 @@
 import { Show } from 'solid-js'
 import { useNavigate } from '@solidjs/router'
+import { favoritesStore } from '../feed/favoritesStore.ts'
 import { formatRelativeTime } from '../lib/formatRelativeTime.ts'
 import { parseSiteId } from '../wiki/catalogue.ts'
 import type { FeedItem } from '../wiki/types.ts'
+import StarButton from './StarButton.tsx'
 import styles from './ArticleCard.module.css'
 
 interface ArticleCardProps {
@@ -15,11 +17,14 @@ interface ArticleCardProps {
  * slashes, which would otherwise produce a broken four-segment URL.
  */
 export function articleHref(item: FeedItem): string {
-  const lastColon = item.id.lastIndexOf(':')
-  const parsed = parseSiteId(item.id.slice(0, lastColon))
+  const parsed = parseSiteId(siteIdOf(item))
   if (!parsed) return '/'
 
   return `/article/${parsed.familyId}/${parsed.lang}/${encodeURIComponent(item.title)}`
+}
+
+export function siteIdOf(item: FeedItem): string {
+  return item.id.slice(0, item.id.lastIndexOf(':'))
 }
 
 export default function ArticleCard(props: ArticleCardProps) {
@@ -29,8 +34,34 @@ export default function ArticleCard(props: ArticleCardProps) {
     navigate(articleHref(props.item), { state: { pageId: props.item.pageId } })
   }
 
+  const starred = () => favoritesStore.isFavorite(siteIdOf(props.item), props.item.title)
+
+  function toggleStar() {
+    const item = props.item
+    const siteId = siteIdOf(item)
+    if (starred()) {
+      favoritesStore.remove(siteId, item.title)
+      return
+    }
+    favoritesStore.add({
+      siteId,
+      pageId: item.pageId,
+      title: item.title,
+      updatedAt: item.updatedAt.toISOString(),
+      summary: item.summary ?? '',
+      image: item.image,
+    })
+  }
+
   return (
-    <article aria-busy={props.item.summary === undefined}>
+    <article class={styles.root} aria-busy={props.item.summary === undefined}>
+      {/* A sibling of the card rather than a child: buttons cannot nest. */}
+      <StarButton
+        class={styles.star}
+        starred={starred()}
+        title={props.item.title}
+        onToggle={toggleStar}
+      />
       <button type="button" class={styles.card} onClick={open}>
         <div class={styles.header}>
           <span class={styles.headerTitle}>{props.item.title}</span>
